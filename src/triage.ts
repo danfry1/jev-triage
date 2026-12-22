@@ -1,4 +1,5 @@
 import type {
+  BoxResponse,
   ChoiceResponse,
   NoulResponse,
   Questions,
@@ -46,7 +47,7 @@ export interface Decision {
   duplicate: { number: number; title: string; confidence: number } | null;
 }
 
-type Answer = NoulResponse | ChoiceResponse | ScoreResponse;
+type Answer = BoxResponse | ChoiceResponse | NoulResponse | ScoreResponse;
 
 /** A Choice can hold at most 255 options; one is reserved for "none". */
 export const MAX_DUPLICATE_CANDIDATES = 254;
