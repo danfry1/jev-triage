@@ -3722,11 +3722,11 @@ var require_util2 = __commonJS((exports, module) => {
   var { isUint8Array } = __require("node:util/types");
   var { webidl } = require_webidl();
   var supportedHashes = [];
-  var crypto2;
+  var crypto3;
   try {
-    crypto2 = __require("node:crypto");
+    crypto3 = __require("node:crypto");
     const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-    supportedHashes = crypto2.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
+    supportedHashes = crypto3.getHashes().filter((hash) => possibleRelevantHashes.includes(hash));
   } catch {}
   function responseURL(response) {
     const urlList = response.urlList;
@@ -3985,7 +3985,7 @@ var require_util2 = __commonJS((exports, module) => {
     }
   }
   function bytesMatch(bytes, metadataList) {
-    if (crypto2 === undefined) {
+    if (crypto3 === undefined) {
       return true;
     }
     const parsedMetadata = parseMetadata(metadataList);
@@ -4000,7 +4000,7 @@ var require_util2 = __commonJS((exports, module) => {
     for (const item of metadata) {
       const algorithm = item.algo;
       const expectedValue = item.hash;
-      let actualValue = crypto2.createHash(algorithm).update(bytes).digest("base64");
+      let actualValue = crypto3.createHash(algorithm).update(bytes).digest("base64");
       if (actualValue[actualValue.length - 1] === "=") {
         if (actualValue[actualValue.length - 2] === "=") {
           actualValue = actualValue.slice(0, -2);
@@ -4985,8 +4985,8 @@ var require_body = __commonJS((exports, module) => {
   var { multipartFormDataParser } = require_formdata_parser();
   var random;
   try {
-    const crypto2 = __require("node:crypto");
-    random = (max) => crypto2.randomInt(0, max);
+    const crypto3 = __require("node:crypto");
+    random = (max) => crypto3.randomInt(0, max);
   } catch {
     random = (max) => Math.floor(Math.random(max));
   }
@@ -15868,13 +15868,13 @@ var require_util7 = __commonJS((exports, module) => {
 var require_frame = __commonJS((exports, module) => {
   var { maxUnsigned16Bit } = require_constants5();
   var BUFFER_SIZE = 16386;
-  var crypto2;
+  var crypto3;
   var buffer = null;
   var bufIdx = BUFFER_SIZE;
   try {
-    crypto2 = __require("node:crypto");
+    crypto3 = __require("node:crypto");
   } catch {
-    crypto2 = {
+    crypto3 = {
       randomFillSync: function randomFillSync(buffer2, _offset, _size) {
         for (let i = 0;i < buffer2.length; ++i) {
           buffer2[i] = Math.random() * 255 | 0;
@@ -15886,7 +15886,7 @@ var require_frame = __commonJS((exports, module) => {
   function generateMask() {
     if (bufIdx === BUFFER_SIZE) {
       bufIdx = 0;
-      crypto2.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+      crypto3.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
     }
     return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
   }
@@ -15954,9 +15954,9 @@ var require_connection = __commonJS((exports, module) => {
   var { Headers, getHeadersList } = require_headers();
   var { getDecodeSplit } = require_util2();
   var { WebsocketFrameSend } = require_frame();
-  var crypto2;
+  var crypto3;
   try {
-    crypto2 = __require("node:crypto");
+    crypto3 = __require("node:crypto");
   } catch {}
   function establishWebSocketConnection(url, protocols, client, ws, onEstablish, options) {
     const requestURL = url;
@@ -15975,7 +15975,7 @@ var require_connection = __commonJS((exports, module) => {
       const headersList = getHeadersList(new Headers(options.headers));
       request.headersList = headersList;
     }
-    const keyValue = crypto2.randomBytes(16).toString("base64");
+    const keyValue = crypto3.randomBytes(16).toString("base64");
     request.headersList.append("sec-websocket-key", keyValue);
     request.headersList.append("sec-websocket-version", "13");
     for (const protocol of protocols) {
@@ -16005,7 +16005,7 @@ var require_connection = __commonJS((exports, module) => {
           return;
         }
         const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-        const digest = crypto2.createHash("sha1").update(keyValue + uid).digest("base64");
+        const digest = crypto3.createHash("sha1").update(keyValue + uid).digest("base64");
         if (secWSAccept !== digest) {
           failWebsocketConnection(ws, "Incorrect hash received in Sec-WebSocket-Accept header.");
           return;
@@ -18564,7 +18564,7 @@ function escapeProperty(s) {
 }
 
 // node_modules/@actions/core/lib/file-command.js
-import * as crypto from "crypto";
+import * as crypto2 from "crypto";
 import * as fs from "fs";
 import * as os2 from "os";
 function issueFileCommand(command, message) {
@@ -18580,7 +18580,7 @@ function issueFileCommand(command, message) {
   });
 }
 function prepareKeyValueMessage(key, value) {
-  const delimiter = `ghadelimiter_${crypto.randomUUID()}`;
+  const delimiter = `ghadelimiter_${crypto2.randomUUID()}`;
   const convertedValue = toCommandValue(value);
   if (key.includes(delimiter)) {
     throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter}"`);
@@ -22967,18 +22967,6 @@ var APIPromise = class APIPromise2 extends Promise {
     return this.#parse().finally(onfinally);
   }
 };
-var ENV = {
-  apiKey: "TYPESAFE_API_KEY",
-  baseURL: "TYPESAFE_BASE_URL",
-  defaultModel: "TYPESAFE_DEFAULT_MODEL",
-  logLevel: "TYPESAFE_LOG_LEVEL"
-};
-var readEnv = (name) => {
-  if (typeof process === "undefined" || !process.env)
-    return;
-  return process.env[name]?.trim() || undefined;
-};
-var fromCodeOrEnv = (fromCode, envVar) => fromCode ?? readEnv(envVar);
 var range = (from, to) => Array.from({ length: to - from }, (_, i) => from + i);
 var DEFAULT_RETRY_POLICY = {
   maxRetries: 2,
@@ -23140,6 +23128,264 @@ var APIUserAbortError = class extends TypeSafeError {
     super(message, options);
   }
 };
+var CONTENT_TYPES = [["image/png", [
+  137,
+  80,
+  78,
+  71,
+  13,
+  10,
+  26,
+  10
+]], ["image/jpeg", [
+  255,
+  216,
+  255
+]]];
+var REFERENCE = /<image:[0-9a-f]{32}>/g;
+var IMAGE = Symbol.for("@typesafe-ai/sdk/image");
+var TEXT_WITH_ASSETS = Symbol.for("@typesafe-ai/sdk/text-with-assets");
+var randomHex = () => Array.from(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+var isImage = (value) => (IMAGE in value);
+var isTextWithAssets = (value) => (TEXT_WITH_ASSETS in value);
+var typeName = (value) => {
+  if (value === null)
+    return "null";
+  if (typeof value !== "object")
+    return typeof value;
+  return Object.prototype.toString.call(value).slice(8, -1);
+};
+var toBytes = (data) => {
+  if (!ArrayBuffer.isView(data) && Object.prototype.toString.call(data) !== "[object ArrayBuffer]")
+    throw new TypeSafeError(`Image data must be file bytes or a Blob; got ${typeName(data)}.`);
+  return ArrayBuffer.isView(data) ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : new Uint8Array(data);
+};
+var contentTypeOf = (bytes) => {
+  for (const [contentType, signature] of CONTENT_TYPES)
+    if (signature.every((byte, i) => bytes[i] === byte))
+      return contentType;
+  return "application/octet-stream";
+};
+var Image = class Image2 {
+  type = "image";
+  data;
+  #reference = `<image:${randomHex()}>`;
+  constructor(data) {
+    this.data = data instanceof Blob ? data : toBytes(data);
+    if ((this.data instanceof Blob ? this.data.size : this.data.byteLength) === 0)
+      throw new TypeSafeError("Image data is empty.");
+  }
+  static fromBase64(text) {
+    let binary;
+    try {
+      binary = atob(text);
+    } catch (err) {
+      throw new TypeSafeError("Image data must contain valid base64 text.", { cause: err });
+    }
+    return new Image2(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+  }
+  toString() {
+    return this.#reference;
+  }
+  toJSON() {
+    return this.#reference;
+  }
+};
+Object.defineProperty(Image.prototype, IMAGE, { value: true });
+var TextWithAssets = class {
+  text;
+  assets;
+  constructor(text, assets) {
+    this.text = text;
+    this.assets = assets;
+  }
+  toString() {
+    return this.text;
+  }
+  toJSON() {
+    return this.text;
+  }
+};
+Object.defineProperty(TextWithAssets.prototype, TEXT_WITH_ASSETS, { value: true });
+var textWithAssets = (text, values) => {
+  const interpolated = /* @__PURE__ */ new Map;
+  collectAssets(values, interpolated, /* @__PURE__ */ new Set);
+  const assets = /* @__PURE__ */ new Map;
+  for (const [reference] of text.matchAll(REFERENCE)) {
+    const asset = interpolated.get(reference);
+    if (asset !== undefined)
+      assets.set(reference, asset);
+  }
+  return new TextWithAssets(text, [...assets.values()]);
+};
+var withAssets = Object.assign((strings, ...values) => textWithAssets(strings.reduce((joined, piece, i) => joined + String(values[i - 1]) + piece), values), { join: (values, separator) => textWithAssets(values.join(separator), values) });
+var collectAssets = (value, found, visited) => {
+  if (typeof value !== "object" || value === null || visited.has(value))
+    return;
+  visited.add(value);
+  if (isImage(value))
+    found.set(String(value), value);
+  else if (isTextWithAssets(value))
+    for (const asset of value.assets)
+      found.set(String(asset), asset);
+  else
+    for (const item of Object.values(value))
+      collectAssets(item, found, visited);
+};
+var serializeRequest = (payload, assets = {}) => {
+  const names = new Map(Object.entries(assets).map(([name, asset]) => [asset, name]));
+  const known = new Map(Object.values(assets).map((asset) => [String(asset), asset]));
+  const json = JSON.stringify(payload, function(key, value) {
+    if (typeof value === "number" && !Number.isFinite(value))
+      return String(value);
+    const original = this[key];
+    if (typeof original !== "object" || original === null)
+      return value;
+    if (isImage(original)) {
+      const name = names.get(original);
+      if (name !== undefined)
+        return name;
+      known.set(String(original), original);
+    } else if (isTextWithAssets(original)) {
+      let text = original.text;
+      for (const asset of original.assets) {
+        const name = names.get(asset);
+        if (name === undefined)
+          known.set(String(asset), asset);
+        else
+          text = text.replaceAll(String(asset), name);
+      }
+      return text;
+    }
+    return value;
+  });
+  const unreferenced = Object.keys(assets).filter((name) => !json.includes(JSON.stringify(name).slice(1, -1)));
+  if (unreferenced.length > 0)
+    throw new TypeSafeError(`Assets not referenced in the request: ${unreferenced.join(", ")}. Write each name in \`assets\` into \`state\`, question instructions, or criteria.`);
+  const sent = new Map(Object.entries(assets));
+  const missing = /* @__PURE__ */ new Set;
+  for (const [reference] of json.matchAll(REFERENCE)) {
+    if (sent.has(reference))
+      continue;
+    const asset = known.get(reference);
+    if (asset === undefined)
+      missing.add(reference);
+    else
+      sent.set(reference, asset);
+  }
+  if (missing.size > 0)
+    throw new TypeSafeError(`Image references without an attached image: ${[...missing].join(", ")}. Tag template literals that interpolate images with \`withAssets\`.`);
+  return {
+    json,
+    assets: sent.size === 0 ? undefined : Object.fromEntries(sent)
+  };
+};
+var MultipartBody = class {
+  payload;
+  contentType;
+  content;
+  constructor(payload, parts) {
+    const boundary = randomHex();
+    const chunks = [];
+    for (const { name, contentType, content, filename } of [{
+      name: "request",
+      contentType: "application/json",
+      content: JSON.stringify(payload)
+    }, ...parts]) {
+      const disposition = filename === undefined ? `name="${name}"` : `name="${name}"; filename="${filename}"`;
+      chunks.push(`--${boundary}\r
+Content-Disposition: form-data; ${disposition}\r
+`, `Content-Type: ${contentType}\r
+\r
+`, content, `\r
+`);
+    }
+    chunks.push(`--${boundary}--\r
+`);
+    this.payload = payload;
+    this.contentType = `multipart/form-data; boundary=${boundary}`;
+    this.content = new Blob(chunks);
+  }
+};
+var readImage = async (alias, { data }) => {
+  if (!(data instanceof Blob))
+    return data;
+  try {
+    return new Uint8Array(await data.arrayBuffer());
+  } catch (err) {
+    throw new TypeSafeError(`Asset "${alias}" could not be read: ${err.message}`, { cause: err });
+  }
+};
+var unshared = (bytes) => bytes.buffer instanceof ArrayBuffer ? bytes : bytes.slice();
+var copyAssetBytes = (assets) => Object.fromEntries(Object.entries(assets).map(([alias, asset]) => [alias, asset.data instanceof Uint8Array ? new Image(asset.data.slice()) : asset]));
+var encodeAssets = async (payload, assets) => {
+  const read = await Promise.all(Object.entries(assets).map(async ([alias, asset]) => [
+    alias,
+    asset,
+    await readImage(alias, asset)
+  ]));
+  const parts = [];
+  const entries = [];
+  for (const [alias, { type }, data] of read) {
+    const name = `asset-${parts.length}`;
+    parts.push({
+      name,
+      contentType: contentTypeOf(data),
+      content: unshared(data),
+      filename: name
+    });
+    entries.push([alias, {
+      type,
+      part: name
+    }]);
+  }
+  return new MultipartBody({
+    ...payload,
+    assets: Object.fromEntries(entries)
+  }, parts);
+};
+var g$1 = globalThis;
+var zlib = () => {
+  try {
+    return g$1.process?.getBuiltinModule?.("node:zlib");
+  } catch {
+    return;
+  }
+};
+var hasZstd = () => typeof zlib()?.zstdCompress === "function";
+var resolveCompression = (compression) => {
+  if (compression === undefined)
+    return hasZstd() ? "zstd" : false;
+  if (compression === false)
+    return false;
+  if (compression === "zstd") {
+    if (!hasZstd())
+      throw new TypeSafeError("zstd compression requires Node.js 22.15 or newer. Pass `compression: false` instead.");
+    return compression;
+  }
+  throw new TypeSafeError(`\`compression\` must be "zstd" or false, got ${JSON.stringify(compression)}.`);
+};
+var zstd = async (body) => {
+  const data = new Uint8Array(await body.arrayBuffer());
+  const compressed = await new Promise((resolve, reject) => {
+    zlib()?.zstdCompress?.(data, (err, result) => err ? reject(err) : resolve(result));
+  });
+  return new Uint8Array(compressed);
+};
+var byteLength = (body) => typeof body === "string" ? new TextEncoder().encode(body).byteLength : body.size;
+var compressBody = (body) => zstd(typeof body === "string" ? new Blob([body]) : body);
+var ENV = {
+  apiKey: "TYPESAFE_API_KEY",
+  baseURL: "TYPESAFE_BASE_URL",
+  defaultModel: "TYPESAFE_DEFAULT_MODEL",
+  logLevel: "TYPESAFE_LOG_LEVEL"
+};
+var readEnv = (name) => {
+  if (typeof process === "undefined" || !process.env)
+    return;
+  return process.env[name]?.trim() || undefined;
+};
+var fromCodeOrEnv = (fromCode, envVar) => fromCode ?? readEnv(envVar);
 var LOG_LEVELS = [
   "debug",
   "info",
@@ -23198,10 +23444,27 @@ var redact = (name, value) => {
   return value;
 };
 var redactHeaders = (headers) => Object.fromEntries(Object.entries(headers).map(([name, value]) => [name, redact(name, value)]));
+var isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+var validateChoice = (name, { criteria }) => {
+  if (!isObject(criteria))
+    throw new TypeSafeError(`Choice question "${name}" has criteria that are not a map; choice criteria must be a map of labels to descriptions.`);
+  if (Object.keys(criteria).length === 0)
+    throw new TypeSafeError(`Choice question "${name}" has no criteria; at least one choice is required.`);
+};
+var validateNoul = (name, { instructions, criteria }) => {
+  if (criteria != null && !isObject(criteria))
+    throw new TypeSafeError(`Noul question "${name}" criteria must be an object.`);
+  if (instructions == null && !Object.values(criteria ?? {}).some((value) => value != null))
+    throw new TypeSafeError(`Noul question "${name}" has neither instructions nor criteria; at least one is required.`);
+};
 var validateQuestions = (questions) => {
   if (Object.keys(questions).length === 0)
     throw new TypeSafeError("At least one question is required.");
   for (const [name, question] of Object.entries(questions)) {
+    if (question.type === "choice")
+      validateChoice(name, question);
+    if (question.type === "noul")
+      validateNoul(name, question);
     if (question.type !== "score")
       continue;
     if (!Array.isArray(question.criteria))
@@ -23242,7 +23505,7 @@ var describeRuntime = () => {
     return "browser";
   return "unknown";
 };
-var VERSION7 = "0.6.0";
+var VERSION7 = "0.7.0";
 var missingApiKey = () => {
   throw new TypeSafeError(`No API key was provided. Pass \`apiKey\` to the TypeSafeClient constructor or set the ${ENV.apiKey} environment variable.`);
 };
@@ -23323,9 +23586,10 @@ var bufferResponse = async (response, signal) => {
   const reader = response.clone().body?.getReader();
   if (!reader)
     return;
+  const original = response.body?.getReader();
   const cancel = () => {
     reader.cancel(signal.reason).catch(() => {});
-    response.body?.cancel(signal.reason).catch(() => {});
+    original?.cancel(signal.reason).catch(() => {});
   };
   signal.addEventListener("abort", cancel, { once: true });
   try {
@@ -23338,9 +23602,31 @@ var bufferResponse = async (response, signal) => {
   } finally {
     signal.removeEventListener("abort", cancel);
     reader.releaseLock();
+    original?.releaseLock();
   }
 };
+var untilAborted = (start, signal) => {
+  if (signal === undefined)
+    return start();
+  return new Promise((resolve, reject) => {
+    if (signal.aborted)
+      return reject(signal.reason);
+    const onAbort = () => reject(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+    start().then((value) => {
+      signal.removeEventListener("abort", onAbort);
+      resolve(value);
+    }, (err) => {
+      signal.removeEventListener("abort", onAbort);
+      reject(err);
+    });
+  });
+};
 var RUNTIME = describeRuntime();
+var rejectedAPIPromise = (err) => {
+  const response = Promise.reject(err);
+  return new APIPromise(response, () => response);
+};
 var TypeSafeClient = class {
   #apiKey;
   baseURL;
@@ -23350,6 +23636,7 @@ var TypeSafeClient = class {
   retry;
   timeout;
   defaultHeaders;
+  compression;
   fetch;
   models;
   #requestCount = 0;
@@ -23364,6 +23651,7 @@ var TypeSafeClient = class {
     this.retry = resolveRetryPolicy(DEFAULT_RETRY_POLICY, config.retry);
     this.timeout = assertPositiveMs("timeout", config.timeout ?? 1e4);
     this.defaultHeaders = { ...config.defaultHeaders };
+    this.compression = resolveCompression(config.compression);
     if (config.fetch === undefined && typeof globalThis.fetch !== "function")
       missingFetch();
     this.fetch = config.fetch ?? defaultFetch;
@@ -23374,26 +23662,42 @@ var TypeSafeClient = class {
     this.models = new Models(transport);
   }
   systemOne(request2, options = {}) {
-    validateQuestions(request2.questions);
-    const body = {
-      ...request2,
-      model: request2.model ?? this.defaultModel
-    };
+    let body;
+    try {
+      if (request2.state == null)
+        throw new TypeSafeError("State is required.");
+      validateQuestions(request2.questions);
+      const { assets, ...rest } = request2;
+      const { json, assets: sent } = serializeRequest({
+        ...rest,
+        model: request2.model ?? this.defaultModel
+      }, assets);
+      const payload = JSON.parse(json);
+      const copied = sent === undefined ? undefined : copyAssetBytes(sent);
+      body = copied === undefined ? payload : () => encodeAssets(payload, copied);
+    } catch (err) {
+      return rejectedAPIPromise(err);
+    }
     return this.#request("POST", "/v1/systemone", {
       ...options,
       body
     });
   }
   #request(method, path, options = {}) {
-    const resolved = {
-      method,
-      path,
-      body: options.body,
-      headers: mergeHeaders(this.defaultHeaders, options.headers ?? {}),
-      signal: options.signal,
-      timeout: options.timeout === undefined ? this.timeout : assertPositiveMs("timeout", options.timeout),
-      retry: resolveRetryPolicy(this.retry, options.retry)
-    };
+    let resolved;
+    try {
+      resolved = {
+        method,
+        path,
+        body: options.body,
+        headers: mergeHeaders(this.defaultHeaders, options.headers ?? {}),
+        signal: options.signal,
+        timeout: options.timeout === undefined ? this.timeout : assertPositiveMs("timeout", options.timeout),
+        retry: resolveRetryPolicy(this.retry, options.retry)
+      };
+    } catch (err) {
+      return rejectedAPIPromise(err);
+    }
     const tag = `#${++this.#requestCount} ${method} ${path}`;
     return new APIPromise(this.fetchWithRetries(tag, resolved), async (res) => {
       const parsed = await parseBody(res);
@@ -23403,16 +23707,40 @@ var TypeSafeClient = class {
   }
   async fetchWithRetries(tag, req) {
     const url = `${this.baseURL}${req.path}`;
+    let resolved = req.body;
+    if (typeof resolved === "function")
+      try {
+        resolved = await untilAborted(resolved, req.signal);
+      } catch (err) {
+        if (!req.signal?.aborted)
+          throw err;
+        this.logger.info(`${tag} aborted by caller while reading assets`);
+        throw new APIUserAbortError(undefined, { cause: err });
+      }
+    const multipart = resolved instanceof MultipartBody ? resolved : undefined;
+    const payload = multipart === undefined ? resolved : multipart.payload;
+    const encoded = multipart?.content ?? (payload === undefined ? undefined : JSON.stringify(payload));
+    const encoding = encoded === undefined || byteLength(encoded) < 1024 ? false : this.compression;
+    let body = encoded;
+    if (encoded !== undefined && encoding !== false)
+      try {
+        body = await untilAborted(() => compressBody(encoded), req.signal);
+      } catch (err) {
+        if (!req.signal?.aborted)
+          throw err;
+        this.logger.info(`${tag} aborted by caller while compressing the body`);
+        throw new APIUserAbortError(undefined, { cause: err });
+      }
     const headers = mergeHeaders(req.headers, {
       Authorization: `Bearer ${this.#apiKey}`,
       Accept: "application/json",
       "User-Agent": `typesafe-sdk/${VERSION7}`,
       "X-TypeSafe-SDK": `typesafe-sdk/${VERSION7}`,
       "X-TypeSafe-Runtime": RUNTIME,
-      "Content-Type": req.body === undefined ? undefined : "application/json",
+      "Content-Type": multipart?.contentType ?? (body === undefined ? undefined : "application/json"),
+      "Content-Encoding": encoding === false ? undefined : encoding,
       "X-TypeSafe-Retry-Count": undefined
     });
-    const body = req.body === undefined ? undefined : JSON.stringify(req.body);
     for (let attempt = 0;; attempt++) {
       const retriesLeft = req.retry.maxRetries - attempt;
       const attemptHeaders = attempt === 0 ? headers : {
@@ -23421,7 +23749,7 @@ var TypeSafeClient = class {
       };
       this.logger.debug(`${tag} -> ${url}`, {
         headers: redactHeaders(attemptHeaders),
-        body: req.body
+        body: payload
       });
       const started = Date.now();
       let res;
